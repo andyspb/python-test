@@ -1,34 +1,17 @@
 #!/usr/bin/env python
-'''
-Created on Apr 27, 2017
-
-@author: andy
-'''
-
-import logging
-from multiprocessing import Process
-import time
+from threading import Timer
 
 
-sorted_numbers = []
+def sleepSort(values):
+    """Sleep for each value in seconds. Close delays may finish out of order."""
+    result = []
+    timers = [Timer(v, result.append, (v,)) for v in values]
+    for timer in timers:
+        timer.start()
+    for timer in timers:
+        timer.join()
+    return result
 
 
-def worker(n):
-    time.sleep(n)
-    # print n
-    sorted_numbers.append(n)
-
-
-def main():
-    logging.info("From main")
-    numbers = [8, 42, 38, 111, 2, 39, 1]
-    print(numbers)
-    for n in numbers:
-        p = Process(target=worker, args=(n, ))
-        p.start()
-    print(sorted_numbers)
-
-
-if __name__ == '__main__':
-    logging.basicConfig(level=logging.INFO)
-    main()
+if __name__ == "__main__":
+    print("Sleep sort result -", sleepSort([3, 2, 4, 7, 3, 6, 8, 1]))
